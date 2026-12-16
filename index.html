@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>window.PPT_STATIC=true;window.PPT_SITE_BASE="/Tetris_Simulator/";window.PPT_DATA_BASE="data/";</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPT Lab</title>
+<link rel="icon" href="favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="icon-192.png?v=3">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f9f9f9">
+<script>
+/* コードを直したら、次にこの画面を開いたときに反映させる。
+   同じオリジンのシミュレータが登録した Service Worker（スコープ /）は
+   /ppt-lab/ のファイルを控えることがあり、そのままだとサーバー側を直しても
+   古い HTML / JS / CSS が返る。ここで /ppt-lab/ のコードだけ控えから捨て、
+   Service Worker 本体の更新も促す（他のアプリの控え＝シミュレータの
+   オフライン動作には触らない）。 */
+(function () {
+    var isLabCode = function (path) {
+        return path.indexOf('/ppt-lab/') === 0 &&
+            path.indexOf('/ppt-lab/data/') !== 0 &&
+            /\.(html|js|css|webmanifest)$/.test(path);
+    };
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+            registrations.forEach(function (registration) {
+                registration.update().catch(function () { /* 更新は次回でもよい */ });
+            });
+        }).catch(function () { /* 未登録なら何もしない */ });
+    }
+    if (!('caches' in window)) return;
+    caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (key) {
+            return caches.open(key).then(function (cache) {
+                return cache.keys().then(function (requests) {
+                    return Promise.all(requests.filter(function (request) {
+                        return isLabCode(new URL(request.url).pathname);
+                    }).map(function (request) {
+                        return cache.delete(request);
+                    }));
+                });
+            });
+        }));
+    }).catch(function () { /* 消せなくても表示は続ける */ });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme/base.css?v=3ea2b0cafb28">
+<link rel="stylesheet" href="theme/lab-enhancements.css?v=8fe360ece9da">
+<link rel="stylesheet" href="theme/ppt-lab.css?v=0d487009869b">
+<link rel="stylesheet" href="theme/mobile-shell.css?v=b17dc7db53a9">
+<link rel="stylesheet" href="theme/mobile-videos.css?v=a74661fec279">
+<link rel="stylesheet" href="theme/mobile-detail.css?v=2ab1f34f31f3">
+<link rel="stylesheet" href="theme/mobile-tags.css?v=5253c0d9f036">
+<link rel="stylesheet" href="theme/mobile-names.css?v=76b698cfe06a">
+</head>
+<body>
+<header>
+    <div class="header-inner">
+        <a class="logo" href="#videos" id="app-logo">PPT Lab</a>
+        <div class="nav-wrapper">
+            <nav class="nav-links" aria-label="表示の切り替え">
+                <a class="nav-item active" href="#videos" data-view="videos">Videos</a>
+                <a class="nav-item" href="#tetofu" data-view="tetofu">Tetofu</a>
+                <a class="nav-item" href="#tags" data-view="tags">Tags</a>
+                <a class="nav-item" href="#diagnosis" data-view="diagnosis" data-local-only="true">Diagnosis</a>
+            <a class="nav-item" href="#settings" data-view="settings">Settings</a>
+            </nav>
+        </div>
+    </div>
+</header>
+<p class="lab-status" id="lab-status" role="status"></p>
+<main id="main-view" class="container"></main>
+
+<dialog class="lab-dialog" id="entry-dialog" aria-labelledby="entry-dialog-title">
+    <form method="dialog" id="entry-form">
+        <h2 id="entry-dialog-title">登録</h2>
+        <p class="lab-dialog-note" id="entry-dialog-note"></p>
+        <label class="lab-field">
+            <span>タイトル</span>
+            <input id="entry-title" type="text" autocomplete="off">
+        </label>
+        <label class="lab-field">
+            <span>URL</span>
+            <input id="entry-url" type="text" autocomplete="off" inputmode="url">
+        </label>
+        <label class="lab-field lab-field-check" id="entry-save-field">
+            <span>動画をPCに保存する</span>
+            <input id="entry-save-video" type="checkbox">
+        </label>
+        <div class="lab-inline-actions">
+            <button type="submit" value="ok" class="lab-primary" id="entry-submit">登録する</button>
+            <button type="button" class="btn-outline" id="entry-cancel">キャンセル</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="lab-dialog" id="tag-dialog" aria-labelledby="tag-dialog-title">
+    <form method="dialog" id="tag-form">
+        <h2 id="tag-dialog-title">タグ</h2>
+        <p class="lab-dialog-note" id="tag-dialog-note"></p>
+        <div class="ppt-tag-picker" id="tag-picker"></div>
+        <label class="lab-field">
+            <span>新しいタグ（カンマ区切りで追加）</span>
+            <input id="tag-new" type="text" autocomplete="off" placeholder="例: 開幕, T-spin">
+        </label>
+        <div class="lab-inline-actions">
+            <button type="submit" value="ok" class="lab-primary" id="tag-save">保存する</button>
+            <button type="button" class="btn-outline" id="tag-cancel">キャンセル</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="lab-dialog" id="player-tag-dialog" aria-labelledby="player-tag-dialog-title">
+    <form method="dialog" id="player-tag-form">
+        <h2 id="player-tag-dialog-title">タグを追加</h2>
+        <p class="lab-dialog-note" id="player-tag-dialog-note"></p>
+        <div class="lab-field" id="player-tag-existing-field">
+            <span>既にあるタグから選ぶ</span>
+            <div class="ppt-tag-existing-list" id="player-tag-existing" role="group" aria-label="既にあるタグ"></div>
+        </div>
+        <p class="ppt-tag-separator" id="player-tag-separator">または新しいタグを作る</p>
+        <label class="lab-field">
+            <span>タグ名</span>
+            <input id="player-tag-name" type="text" maxlength="40" autocomplete="off">
+        </label>
+        <div class="lab-field">
+            <span>アイコン</span>
+            <div class="ppt-shape-picker" id="player-tag-shapes" role="group" aria-label="アイコンの形"></div>
+        </div>
+        <label class="lab-field">
+            <span>色</span>
+            <input id="player-tag-color" type="color" value="#3b82c4">
+        </label>
+        <p class="ppt-tag-preview" id="player-tag-preview"></p>
+        <div class="lab-inline-actions">
+            <button type="submit" value="ok" class="lab-primary" id="player-tag-save">追加する</button>
+            <button type="button" class="btn-outline" id="player-tag-cancel">キャンセル</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="lab-dialog" id="player-tag-edit-dialog" aria-labelledby="player-tag-edit-dialog-title">
+    <form method="dialog" id="player-tag-edit-form">
+        <h2 id="player-tag-edit-dialog-title">タグを編集</h2>
+        <p class="lab-dialog-note" id="player-tag-edit-dialog-note"></p>
+        <div class="ppt-tag-edit-rows" id="player-tag-edit-rows"></div>
+        <div class="lab-inline-actions">
+            <button type="submit" value="ok" class="lab-primary" id="player-tag-edit-save">保存する</button>
+            <button type="button" class="btn-outline" id="player-tag-edit-cancel">キャンセル</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="vendor/tetris-event-codec.js?v=fdaf11bab3b2"></script>
+<!-- 盤面ビューワーは同じサイトの F/ を app.js が開く（動画詳細を開いたときだけ） -->
+<iframe id="detail-viewer" class="lab-replay-viewer" title="盤面ビューワー" hidden></iframe>
+<script src="static-api.js?v=0c4d6b2bf92a"></script>
+<script src="app.js?v=f424d3fb7482"></script>
+</body>
+</html>

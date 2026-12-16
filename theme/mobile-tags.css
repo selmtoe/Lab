@@ -1,0 +1,99 @@
+/* スマホ表示: Tags 画面・プレイヤー戦績パネル・Tetofu 画面・開幕テンプレ。
+   PC の見た目は変えないので、すべて 600px 以下の中だけに書く。 */
+@media (max-width: 600px) {
+  /* ---- Tags 画面 ---- */
+  .ppt-tag-input, .ppt-tag-search { min-width: 0; max-width: 100%; }
+  form.lab-inline-actions .ppt-tag-input { flex: 1 1 160px; }
+  .ppt-tag-search-wrap { display: block; max-width: 100%; }
+  .ppt-tag-search-wrap .ppt-tag-search { width: 100%; box-sizing: border-box; }
+  .ppt-tag-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ppt-tag-kind-select { max-width: 100%; }
+
+  /* ---- プレイヤー戦績パネル ---- */
+  .ppt-player-panel { padding: 12px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .ppt-player-panel > * { min-width: 0; }
+  .ppt-player-title h3 { font-size: 19px; overflow-wrap: anywhere; }
+  .ppt-player-periods { flex-wrap: wrap; }
+  .ppt-player-stat { min-width: 0; }
+  .ppt-player-stat strong { font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
+  /* 対戦相手の表は枠の中だけで横スクロール。名前は省略して横幅に収める */
+  .ppt-player-scroll { overflow: auto; -webkit-overflow-scrolling: touch; }
+  .ppt-player-table th, .ppt-player-table td { padding: 6px 6px; }
+  .ppt-player-table td:first-child { max-width: 42vw; }
+  .ppt-player-table td:first-child .tag {
+    display: inline-block; max-width: 100%; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; box-sizing: border-box;
+  }
+  /* 円グラフと凡例 */
+  .ppt-player-pie { align-items: flex-start; }
+  .ppt-player-pie svg { width: 96px; height: 96px; }
+  .ppt-player-legend { min-width: 0; flex: 1 1 auto; }
+  .ppt-player-legend li { overflow-wrap: anywhere; }
+
+  /* ---- Tetofu 画面 ---- */
+  .ppt-grid-tetofu > .ppt-tetofu-card { min-width: 0; padding: 6px; gap: 6px; }
+  .ppt-tetofu-frame { width: 100%; max-width: 100%; }
+  .ppt-tetofu-canvas { max-width: 100%; height: auto; aspect-ratio: 460 / 600; }
+  .ppt-grid-tetofu .ppt-tetofu-title { padding: 20px 36px 6px 8px; }
+  .ppt-grid-tetofu .ppt-card-menu { right: 5px; bottom: 5px; }
+  /* メニューはカードの右端から出す（左の列で画面外に出ないように幅を抑える） */
+  .ppt-tetofu-card .ppt-card-actions { min-width: 0; width: max-content; max-width: calc(100vw - 48px); }
+  .ppt-tetofu-source { max-width: 100%; overflow-wrap: anywhere; }
+  .ppt-tetofu-filters { flex-wrap: wrap; }
+  .ppt-tetofu-filters label:first-child { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .ppt-tetofu-filters label:not(:first-child) { flex: 1 1 calc(50% - 8px); min-width: 0; }
+  .ppt-tetofu-filters select { width: 100%; max-width: none; }
+
+  /* ---- 開幕テンプレ（設定 > テンプレ判定） ---- */
+  .ppt-opening-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .ppt-opening-card { min-width: 0; padding: 8px; }
+  .ppt-opening-board { width: 100%; max-width: 140px; }
+  .ppt-opening-form { flex-wrap: wrap; }
+  .ppt-opening-form input { flex: 1 1 100%; }
+  .ppt-opening-form button { flex: 1 1 auto; }
+  .ppt-opening-examples { overflow-wrap: anywhere; }
+  .ppt-opening-name-head { flex-wrap: wrap; }
+  .ppt-opening-name-head h3 { overflow-wrap: anywhere; min-width: 0; }
+  .ppt-opening-filters { flex-wrap: wrap; }
+  .ppt-opening-filters label { flex: 1 1 calc(50% - 8px); min-width: 0; max-width: none; }
+  .ppt-opening-filters select { width: 100%; max-width: none; }
+}
+
+/* 2巡目: 指で押すタグ・ボタンを高さ 40px 以上に（幅 600px 以下だけ） */
+@media (max-width: 600px) {
+  /* 動画カード・試合カード・動画の見出し・テト譜カードのタグ（押すとタグの画面へ） */
+  .ppt-tile .lab-video-tags .tag,
+  .lab-video-match-tags .tag,
+  .lab-video-heading .lab-video-tags .tag,
+  .ppt-tetofu-tags .tag,
+  .ppt-player-panel a.tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    box-sizing: border-box;
+  }
+  /* 対戦相手の表の名前は省略表示（inline-block）のまま、行の高さで縦の中央に置く */
+  .ppt-player-table td:first-child .tag { line-height: 38px; padding-top: 0; padding-bottom: 0; }
+  .lab-video-heading .lab-video-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lab-video-heading .lab-video-tags .tag { margin: 0; }
+
+  /* Tags 画面のタグ一覧（小さくしすぎると指で押せない） */
+  .ppt-tag-cloud .tag, .ppt-tag-cloud .ppt-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    margin: 0 4px 6px 0;
+    font-size: 12px;
+  }
+  .ppt-tag-group-toggle { min-height: 44px; }
+  /* タグを選んだら結果の先頭へ送る（固定ヘッダーに隠れないように） */
+  .ppt-tag-results-bar { scroll-margin-top: 64px; }
+
+  /* テト譜カード: 右下の鉛筆・メニュー・元の動画へのリンク */
+  .ppt-grid-tetofu .ppt-tetofu-title { padding-right: 50px; }
+  .ppt-card-edit { width: 40px; height: 40px; }
+  .ppt-card-actions button { min-height: 44px; }
+  .ppt-tetofu-source { display: flex; align-items: center; min-height: 40px; margin-top: 0; margin-bottom: 0; }
+}
